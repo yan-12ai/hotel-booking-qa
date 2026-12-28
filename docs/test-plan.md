@@ -19,6 +19,7 @@ A small hotel booking app: search for a room, see a price, book it, cancel it.
 | Level | Tool | Used for |
 |---|---|---|
 | Unit | JUnit 5 | Price and validation rules. Fast, so most boundary values go here |
+| Angular page | Vitest | What the page does with each reply, using a pretend server |
 | API | JUnit 5, Java HttpClient | Status codes, error messages, date overlaps |
 | Database | JDBC, MySQL | Saved data, constraints, two people booking at once |
 | UI | Selenium, Chrome | Only the main journeys, because these are the slowest tests |

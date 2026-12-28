@@ -4,6 +4,7 @@ import java.time.Duration;
 import java.util.List;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.NoSuchElementException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.interactions.Actions;
@@ -21,7 +22,9 @@ public class BookingPage {
 
     public BookingPage(WebDriver driver, String url) {
         this.driver = driver;
-        this.wait = new FluentWait<>(driver).withTimeout(Duration.ofSeconds(10));
+        // Angular adds parts of the page when they are needed, so "not there yet" must not fail the wait
+        this.wait = new FluentWait<>(driver).withTimeout(Duration.ofSeconds(10))
+                .pollingEvery(Duration.ofMillis(100)).ignoring(NoSuchElementException.class);
         driver.get(url);
     }
 
@@ -40,7 +43,7 @@ public class BookingPage {
 
     public boolean showsNoRooms() {
         wait.until(ExpectedConditions.visibilityOfElementLocated(RESULTS));
-        return driver.findElement(By.id("none")).isDisplayed();
+        return exists("none");
     }
 
     public String priceOf(String room) {
@@ -82,7 +85,7 @@ public class BookingPage {
     }
 
     public boolean canCancel() {
-        return driver.findElement(By.id("cancelBtn")).isDisplayed();
+        return exists("cancelBtn");
     }
 
     public String error() {
@@ -97,7 +100,7 @@ public class BookingPage {
     }
 
     public String fieldValue(String id) {
-        return driver.findElement(By.id(id)).getAttribute("value");
+        return wait.until(ExpectedConditions.visibilityOfElementLocated(By.id(id))).getAttribute("value");
     }
 
     private WebElement row(String room) {
@@ -108,14 +111,21 @@ public class BookingPage {
     }
 
     private void type(String id, String text) {
-        WebElement field = driver.findElement(By.id(id));
+        WebElement field = wait.until(ExpectedConditions.visibilityOfElementLocated(By.id(id)));
         field.clear();
         field.sendKeys(text);
     }
 
-    // Typing into a date box depends on the browser's language, so set the value directly
+    // Angular removes hidden parts from the page, so look for the element instead of its visibility
+    private boolean exists(String id) {
+        return !driver.findElements(By.id(id)).isEmpty();
+    }
+
+    // Typing into a date box depends on the browser's language, so set the value directly.
+    // The input event tells Angular that the value has changed.
     private void setDate(String id, String value) {
         ((JavascriptExecutor) driver).executeScript(
-                "document.getElementById(arguments[0]).value = arguments[1]", id, value);
+                "const box = document.getElementById(arguments[0]); box.value = arguments[1];"
+                + "box.dispatchEvent(new Event('input'));", id, value);
     }
 }

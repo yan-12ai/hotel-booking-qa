@@ -1,0 +1,41 @@
+<main>
+  <h1>Hotel booking</h1>
+
+  <section>
+    <form (ngSubmit)="search()">
+      <label>Check-in <input type="date" id="checkIn" name="checkIn" [(ngModel)]="checkIn"></label>
+      <label>Check-out <input type="date" id="checkOut" name="checkOut" [(ngModel)]="checkOut"></label>
+      <label>Guests <input type="number" id="guests" name="guests" [(ngModel)]="guests"></label>
+      <button id="searchBtn" [disabled]="busy()">Search</button>
+    </form>
+  </section>
+
+  <p id="error" role="alert">{{ error() }}</p>
+
+  @if (rooms(); as list) {
+    <section id="results">
+      <app-room-list [rooms]="list" (chosen)="room.set($event)" />
+    </section>
+  }
+
+  @if (room(); as chosen) {
+    <section id="details">
+      <h2>{{ chosen.name }}</h2>
+      <form (ngSubmit)="book()">
+        <label>Name <input id="name" name="name" [(ngModel)]="name"></label>
+        <label>Email <input id="email" name="email" type="email" [(ngModel)]="email"></label>
+        <button id="bookBtn" [disabled]="busy()">Confirm booking</button>
+      </form>
+    </section>
+  }
+
+  @if (booking(); as b) {
+    <section id="done">
+      <h2>Booking #{{ b.id }}: <span id="status">{{ b.status }}</span></h2>
+      <p id="summary">{{ b.guestName }}, {{ b.room }}, {{ b.checkIn }} to {{ b.checkOut }}, ₹{{ b.totalPrice.toFixed(2) }}</p>
+      @if (b.status === 'CONFIRMED') {
+        <button type="button" id="cancelBtn" [disabled]="busy()" (click)="cancel()">Cancel booking</button>
+      }
+    </section>
+  }
+</main>

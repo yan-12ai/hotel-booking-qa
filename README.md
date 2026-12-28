@@ -1,14 +1,15 @@
 # Hotel Booking QA
 
-Automated tests for a small hotel booking app, written in Java. The app lets you search for a room, see a price that changes with demand, then book or cancel.
+Automated tests for a small hotel booking app with a Java API and an Angular page. The app lets you search for a room, see a price that changes with demand, then book or cancel.
 
 ![Search results](docs/img/search.png)
 
-**34 test cases, 86 test runs**
+**37 test cases, 89 test runs**
 
 | Level | Tools | Runs |
 |---|---|---|
 | Unit | JUnit 5 | 35 |
+| Angular page | Vitest, pretend server | 3 |
 | API | JUnit 5, Java HttpClient | 35 |
 | Database | JDBC, MySQL 8 | 8 |
 | UI | Selenium, page object, headless Chrome | 8 |
@@ -20,12 +21,21 @@ Automated tests for a small hotel booking app, written in Java. The app lets you
 
 ## Run it
 
-You need JDK 17 or newer, Maven, Chrome and Docker.
+You need JDK 17 or newer, Maven, Node.js 24, Chrome and Docker.
 
 ```bash
 docker compose up -d
+
+cd frontend
+npm ci
+npm test -- --watch=false
+npm run build
+cd ..
+
 mvn test
 ```
+
+The UI tests use the built page, so run `npm run build` again after changing anything in `frontend`.
 
 The first start of MySQL takes about 30 seconds. **The tests empty the `hotel` database each time.**
 
@@ -38,6 +48,8 @@ To open the app itself at http://localhost:8080:
 ```bash
 mvn compile exec:java "-Dexec.args=--reset"
 ```
+
+While working on the page, keep that running and use `npm start` in `frontend`. It opens http://localhost:4200 and reloads when you save.
 
 ## API
 
@@ -55,7 +67,8 @@ mvn compile exec:java "-Dexec.args=--reset"
 ## Folders
 
 ```
-src/main/java      the booking app
+src/main/java      the booking API
+frontend/          the Angular page and its tests
 src/test/java      unit, api, db and ui tests
 db/                schema, sample rooms, SQL checks
 docs/              test plan, test cases, bug reports

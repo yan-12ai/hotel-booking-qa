@@ -98,6 +98,7 @@ class BookingApiTest extends AppTest {
         assertEquals(404, get("/api/bookings/999").status());
         assertEquals(404, post("/api/bookings/999/cancel", "").status());
         assertEquals(404, get("/api/nothing").status());
+        assertEquals(404, get("/%2e%2e/%2e%2e/pom.xml").status()); // files outside the page stay private
     }
 
     @Test

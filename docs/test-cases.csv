@@ -33,3 +33,6 @@ TC-31,Pricing,API,Regression,High,Price changes between search and booking,409 w
 TC-32,Booking,UI,Regression,Medium,Double click Confirm,One booking and no error (BUG-02)
 TC-33,Search,API,Regression,Low,Search for the year 12000,400 (BUG-03)
 TC-34,Booking,UI,Regression,Low,"Make a booking, then start another",Form is empty (BUG-04)
+TC-35,Search,Angular page,Positive,Medium,Server returns one room,Name and price with 2 decimals are listed
+TC-36,Booking,Angular page,Regression,High,Confirm is clicked twice,"One request, with the price shown (BUG-01, BUG-02)"
+TC-37,Errors,Angular page,Negative,Medium,Server cannot be reached,Message shown

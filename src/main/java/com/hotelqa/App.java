@@ -6,11 +6,12 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
-import java.io.InputStream;
 import java.math.BigDecimal;
 import java.net.InetSocketAddress;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
@@ -19,9 +20,10 @@ import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/** Small web server: the REST API under /api and the booking page at /. */
+/** Small web server: the REST API under /api and the Angular page at /. */
 public class App {
     private static final ObjectMapper JSON = new ObjectMapper();
+    private static final Path WEB = Path.of("frontend/dist");
     private final HttpServer server;
     private final ExecutorService threads = Executors.newFixedThreadPool(8);
     private final BookingService service;
@@ -74,14 +76,17 @@ public class App {
         }
     }
 
+    /** Sends the files that "npm run build" puts in frontend/dist. */
     private void page(HttpExchange ex) throws IOException {
-        if (!ex.getRequestURI().getPath().equals("/")) {
-            send(ex, 404, Map.of("error", "Not found"));
+        String path = ex.getRequestURI().getPath();
+        Path file = WEB.resolve(path.equals("/") ? "index.html" : path.substring(1)).normalize();
+        if (!file.startsWith(WEB) || !Files.isRegularFile(file)) { // startsWith blocks ../ in the address
+            send(ex, 404, Map.of("error", path.equals("/") ? "Build the page first: see README" : "Not found"));
             return;
         }
-        try (InputStream in = App.class.getResourceAsStream("/web/index.html")) {
-            respond(ex, 200, "text/html; charset=utf-8", in.readAllBytes());
-        }
+        String name = file.toString();
+        String type = name.endsWith(".js") ? "text/javascript" : name.endsWith(".css") ? "text/css" : "text/html";
+        respond(ex, 200, type + "; charset=utf-8", Files.readAllBytes(file));
     }
 
     private static Map<String, String> query(HttpExchange ex) {
