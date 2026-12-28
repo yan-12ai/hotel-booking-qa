@@ -1,0 +1,35 @@
+ID,Area,Level,Technique,Priority,What is tested,Expected result
+TC-01,Pricing,Unit,Boundary values,High,"Night price at 0, 39, 40, 79, 80 and 100% occupancy","-10% below 40%, base price from 40 to 79%, +25% from 80%"
+TC-02,Pricing,Unit,Negative,Low,Occupancy of -1 and 101,Rejected
+TC-03,Pricing,Unit,Equivalence classes,High,"Price on Mon, Thu, Fri, Sat, Sun",+20% on Friday and Saturday only
+TC-04,Pricing,Unit,Rule combination,Medium,Friday night in a hotel that is 80% full,Base x 1.20 x 1.25
+TC-05,Pricing,Unit,Boundary values,High,"Stays of 6, 7 and 8 nights",10% off the total from 7 nights
+TC-06,Pricing,Unit,Rule combination,Medium,"3 nights with 10, 50 and 90% occupancy",Each night priced on its own occupancy
+TC-07,Pricing,Unit,Boundary values,Low,Price ending in half a paisa,Rounds up
+TC-08,Validation,Unit,Boundary values,High,"Check-in today, 1 night, 30 nights, 1 guest",Accepted
+TC-09,Validation,Unit,Boundary values,High,"Check-in yesterday, 0 nights, -1 nights, 31 nights, 0 guests",Rejected with the matching message
+TC-10,Validation,Unit,Negative,Medium,7 badly formed emails,Rejected
+TC-11,Validation,Unit,Boundary values,Medium,"Names of 1, 100, 101 characters and only spaces","1 and 100 accepted, others rejected"
+TC-12,Search,API,Equivalence classes,High,Search for 1 to 5 guests,Only rooms big enough are listed
+TC-13,Booking,API,Positive,High,"Create a booking, then read it back","201, status CONFIRMED, same data returned"
+TC-14,Booking,API,Boundary values,High,7 date ranges around an existing booking,"409 if any night is shared, 201 if they only touch"
+TC-15,Cancel,API,State change,High,"Cancel a booking, search again, cancel again",Room is free again; second cancel gives 409
+TC-16,Booking,API,Negative,High,10 invalid field values,400 with an error message
+TC-17,Booking,API,Negative,Medium,Each required field missing,400
+TC-18,Errors,API,Negative,Medium,"Broken JSON, empty body, unknown room, booking and path","400 for bad input, 404 for not found"
+TC-19,Pricing,API,Rule combination,High,"Suite price with 0, 4 and 8 of 10 rooms booked","7200, 8000, 10000"
+TC-20,Security,API,Negative,High,SQL inside the guest name,Stored as plain text
+TC-21,Booking,Database,Positive,High,Read the saved booking with a JOIN,"Room, name, nights, price and status are right"
+TC-22,Booking,Database,Negative,High,"Make rejected bookings, then count rows",No extra rows
+TC-23,Booking,Database,Concurrency,High,8 requests for the same room at the same time,"One 201, seven 409, one row"
+TC-24,Constraints,Database,Negative,Medium,Insert 5 bad rows directly,MySQL refuses each one
+TC-25,Booking,UI,End to end,High,"Search, book and cancel in Chrome","Right price, CONFIRMED, then CANCELLED"
+TC-26,Search,UI,Negative,Medium,Check-out before check-in,Error message shown
+TC-27,Booking,UI,Negative,Medium,"Bad email, then correct it","Error first, then the booking goes through"
+TC-28,Booking,UI,State change,High,Room is taken while the form is open,Error message shown
+TC-29,Search,UI,Negative,Low,Search for 5 guests,No rooms message
+TC-30,Security,UI,Negative,High,HTML in the guest name,Shown as text and not run
+TC-31,Pricing,API,Regression,High,Price changes between search and booking,409 with the new price (BUG-01)
+TC-32,Booking,UI,Regression,Medium,Double click Confirm,One booking and no error (BUG-02)
+TC-33,Search,API,Regression,Low,Search for the year 12000,400 (BUG-03)
+TC-34,Booking,UI,Regression,Low,"Make a booking, then start another",Form is empty (BUG-04)
